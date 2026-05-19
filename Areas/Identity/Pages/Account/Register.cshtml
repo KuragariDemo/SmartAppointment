@@ -1,0 +1,490 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Create Account";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Account — SmartQueue</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        :root { --primary: #1e3a5f; --accent: #2e86ab; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f0f4f8;
+            display: flex;
+        }
+
+        /* ── Left decorative panel ───────────────────── */
+        .auth-left {
+            width: 38%;
+            background: linear-gradient(150deg, #122340 0%, var(--accent) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        .auth-left::before {
+            content: '';
+            position: absolute;
+            width: 500px; height: 500px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.04);
+            top: -200px; right: -150px;
+        }
+        .auth-left::after {
+            content: '';
+            position: absolute;
+            width: 350px; height: 350px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.04);
+            bottom: -120px; left: -100px;
+        }
+
+        .brand-logo {
+            width: 72px; height: 72px;
+            background: rgba(255,255,255,.12);
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 36px;
+            margin-bottom: 28px;
+        }
+        .auth-left h1 { color: #fff; font-size: 2rem; font-weight: 800; text-align:center; line-height:1.25; margin-bottom:14px; }
+        .auth-left p  { color: rgba(255,255,255,.72); text-align:center; font-size:14px; line-height:1.7; max-width:280px; }
+
+        /* Steps indicator */
+        .steps {
+            margin-top: 44px;
+            width: 100%;
+            max-width: 280px;
+        }
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .step-num {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.18);
+            color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 700;
+            flex-shrink: 0;
+        }
+        .step-text { color: rgba(255,255,255,.8); font-size: 13px; padding-top: 4px; line-height: 1.4; }
+
+        /* ── Right form panel ────────────────────────── */
+        .auth-right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 32px;
+            overflow-y: auto;
+        }
+
+        .auth-card { width: 100%; max-width: 480px; }
+
+        .auth-card h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+        .auth-card .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        /* Fields */
+        .field-group { margin-bottom: 18px; }
+        .field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 7px;
+        }
+        .field-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: border-color .2s, box-shadow .2s;
+            background: #fff;
+            color: #1e293b;
+        }
+        .field-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(46,134,171,.12);
+        }
+        .field-input.is-invalid { border-color: #ef4444; }
+
+        .input-wrapper { position: relative; }
+        .input-icon {
+            position: absolute; left: 14px; top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8; font-size: 16px; pointer-events: none;
+        }
+        .has-icon { padding-left: 42px !important; }
+
+        .toggle-pass {
+            position: absolute; right: 14px; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none;
+            color: #94a3b8; cursor: pointer; font-size: 16px; padding: 0;
+        }
+        .toggle-pass:hover { color: var(--primary); }
+
+        /* Error list */
+        .field-error {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Password strength bar */
+        .strength-bar {
+            height: 4px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .strength-fill {
+            height: 100%;
+            border-radius: 4px;
+            width: 0;
+            transition: width .3s, background .3s;
+        }
+        .strength-label {
+            font-size: 11px;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        /* Terms */
+        .terms-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 24px;
+            font-size: 13px;
+            color: #374151;
+        }
+        .terms-row a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+        /* Submit */
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity .2s, transform .15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-submit:hover { opacity:.92; transform: translateY(-1px); }
+
+        .login-link { text-align:center; font-size:14px; color:#64748b; margin-top:22px; }
+        .login-link a { color:var(--primary); font-weight:700; text-decoration:none; }
+        .login-link a:hover { text-decoration:underline; }
+
+        /* Error summary box */
+        .error-box {
+            background:#fee2e2; border:1px solid #fecaca;
+            border-radius:10px; padding:12px 16px;
+            margin-bottom:20px; font-size:13px; color:#991b1b;
+        }
+
+        /* Role radio cards */
+        .role-cards { display: flex; gap: 12px; }
+        .role-card { flex: 1; }
+        .role-card input[type="radio"] { display: none; }
+        .role-card-body {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .role-card input:checked + .role-card-body {
+            border-color: var(--accent);
+            background: #e0f2fe;
+        }
+        .role-card-body:hover { border-color: #94a3b8; }
+        .role-icon { font-size: 28px; margin-bottom: 6px; }
+        .role-label { font-size: 13px; font-weight: 600; color: var(--primary); }
+        .role-desc  { font-size: 11px; color: #64748b; }
+
+        @@media (max-width: 768px) {
+            body { flex-direction: column; }
+            .auth-left { width: 100%; padding: 36px 24px; }
+            .auth-left h1 { font-size: 1.5rem; }
+            .steps { display: none; }
+            .auth-right { padding: 28px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Left Panel ──────────────────────────────────────── -->
+    <div class="auth-left">
+        <div class="brand-logo">🏥</div>
+        <h1>Join SmartQueue Today</h1>
+        <p>Create your free account and start managing appointments like a pro.</p>
+
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-text">Fill in your name, email and password below</div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-text">Choose your role — Customer, Staff, or Admin</div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-text">Log in and start booking or managing queues instantly</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Right Panel ─────────────────────────────────────── -->
+    <div class="auth-right">
+        <div class="auth-card">
+
+            <h2>Create your account</h2>
+            <p class="subtitle">It's free — takes less than a minute</p>
+
+            <!-- Errors -->
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="error-box">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <div>@error.ErrorMessage</div>
+                    }
+                </div>
+            }
+
+            <form method="post" id="registerForm">
+                @Html.AntiForgeryToken()
+
+                <!-- Full Name -->
+                <div class="field-group">
+                    <label class="field-label" for="fullName">Full Name</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-person input-icon"></i>
+                        <input type="text"
+                               id="fullName"
+                               name="Input.FullName"
+                               class="field-input has-icon"
+                               placeholder="John Smith"
+                               value="@Model.Input?.FullName"
+                               autocomplete="name"
+                               required />
+                    </div>
+                    <span asp-validation-for="Input.FullName" class="field-error"></span>
+                </div>
+
+                <!-- Email -->
+                <div class="field-group">
+                    <label class="field-label" for="email">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-envelope input-icon"></i>
+                        <input type="email"
+                               id="email"
+                               name="Input.Email"
+                               class="field-input has-icon"
+                               placeholder="you@example.com"
+                               value="@Model.Input?.Email"
+                               autocomplete="username"
+                               required />
+                    </div>
+                    <span asp-validation-for="Input.Email" class="field-error"></span>
+                </div>
+
+                <!-- Phone -->
+                <div class="field-group">
+                    <label class="field-label" for="phone">Phone Number <span style="color:#94a3b8;font-weight:400;">(optional)</span></label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-telephone input-icon"></i>
+                        <input type="tel"
+                               id="phone"
+                               name="Input.PhoneNumber"
+                               class="field-input has-icon"
+                               placeholder="+1 (555) 000-0000"
+                               value="@Model.Input?.PhoneNumber" />
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="field-group">
+                    <label class="field-label" for="password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock input-icon"></i>
+                        <input type="password"
+                               id="password"
+                               name="Input.Password"
+                               class="field-input has-icon"
+                               placeholder="Min. 8 characters"
+                               autocomplete="new-password"
+                               style="padding-right:44px;"
+                               oninput="checkStrength(this.value)"
+                               required />
+                        <button type="button" class="toggle-pass" onclick="togglePass('password','passIcon1')">
+                            <i class="bi bi-eye" id="passIcon1"></i>
+                        </button>
+                    </div>
+                    <!-- Strength meter -->
+                    <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+                    <div class="strength-label" id="strengthLabel" style="color:#94a3b8;"></div>
+                    <span asp-validation-for="Input.Password" class="field-error"></span>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="field-group">
+                    <label class="field-label" for="confirmPassword">Confirm Password</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock-fill input-icon"></i>
+                        <input type="password"
+                               id="confirmPassword"
+                               name="Input.ConfirmPassword"
+                               class="field-input has-icon"
+                               placeholder="Repeat your password"
+                               autocomplete="new-password"
+                               style="padding-right:44px;"
+                               oninput="checkMatch()"
+                               required />
+                        <button type="button" class="toggle-pass" onclick="togglePass('confirmPassword','passIcon2')">
+                            <i class="bi bi-eye" id="passIcon2"></i>
+                        </button>
+                    </div>
+                    <div class="field-error" id="matchMsg" style="display:none;">
+                        <i class="bi bi-x-circle"></i> Passwords do not match
+                    </div>
+                    <span asp-validation-for="Input.ConfirmPassword" class="field-error"></span>
+                </div>
+
+                <!-- Password requirements hint -->
+                <div style="background:#f8fafc;border-radius:10px;padding:12px 14px;margin-bottom:20px;font-size:12px;color:#64748b;line-height:1.8;">
+                    <strong>Password must include:</strong><br>
+                    <span id="req-len"  class="req">✗ At least 8 characters</span><br>
+                    <span id="req-up"   class="req">✗ One uppercase letter (A–Z)</span><br>
+                    <span id="req-num"  class="req">✗ One number (0–9)</span><br>
+                    <span id="req-sym"  class="req">✗ One special character (!@@#$…)</span>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <i class="bi bi-person-plus"></i>
+                    Create Account
+                </button>
+
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            </form>
+
+            <div class="login-link">
+                Already have an account?
+                <a href="/Identity/Account/Login">Sign in →</a>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ── Password show/hide ──────────────────────────────────
+        function togglePass(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon  = document.getElementById(iconId);
+            input.type  = input.type === 'password' ? 'text' : 'password';
+            icon.className = input.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+        }
+
+        // ── Password strength meter ─────────────────────────────
+        function checkStrength(val) {
+            const fill  = document.getElementById('strengthFill');
+            const label = document.getElementById('strengthLabel');
+
+            const len = val.length >= 8;
+            const up  = /[A-Z]/.test(val);
+            const num = /[0-9]/.test(val);
+            const sym = /[^A-Za-z0-9]/.test(val);
+
+            // Update requirement indicators
+            setReq('req-len', len);
+            setReq('req-up',  up);
+            setReq('req-num', num);
+            setReq('req-sym', sym);
+
+            const score = [len, up, num, sym].filter(Boolean).length;
+            const configs = [
+                { w: '0%',   c: '#e2e8f0', t: ''           },
+                { w: '25%',  c: '#ef4444', t: 'Weak'        },
+                { w: '50%',  c: '#f59e0b', t: 'Fair'        },
+                { w: '75%',  c: '#3b82f6', t: 'Good'        },
+                { w: '100%', c: '#22c55e', t: 'Strong ✓'    },
+            ];
+            fill.style.width      = configs[score].w;
+            fill.style.background = configs[score].c;
+            label.textContent     = configs[score].t;
+            label.style.color     = configs[score].c;
+        }
+
+        function setReq(id, met) {
+            const el = document.getElementById(id);
+            el.textContent = (met ? '✓ ' : '✗ ') + el.textContent.slice(2);
+            el.style.color = met ? '#22c55e' : '#94a3b8';
+        }
+
+        // ── Password match check ────────────────────────────────
+        function checkMatch() {
+            const pw  = document.getElementById('password').value;
+            const cpw = document.getElementById('confirmPassword').value;
+            document.getElementById('matchMsg').style.display =
+                (cpw && pw !== cpw) ? 'flex' : 'none';
+        }
+
+        // ── Prevent submit if passwords don't match ─────────────
+        document.getElementById('registerForm').addEventListener('submit', function (e) {
+            const pw  = document.getElementById('password').value;
+            const cpw = document.getElementById('confirmPassword').value;
+            if (pw !== cpw) {
+                e.preventDefault();
+                document.getElementById('matchMsg').style.display = 'flex';
+                document.getElementById('confirmPassword').focus();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+@model SmartAppointment.Models.Service
+@{ ViewData["Title"] = "Create Service"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h4 class="fw-bold mb-4" style="color:var(--primary);">➕ Create Service</h4>
+        <div class="panel">
+            <div class="panel-body">
+                <form asp-action="CreateService" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label-custom">Service Name *</label>
+                        <input asp-for="Name" class="form-control-custom" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom">Description</label>
+                        <textarea asp-for="Description" class="form-control-custom" rows="3"></textarea>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label-custom">Duration (minutes) *</label>
+                            <input asp-for="DurationMinutes" type="number" min="5" max="480" class="form-control-custom" />
+                            <span asp-validation-for="DurationMinutes" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label-custom">Price ($)</label>
+                            <input asp-for="Price" type="number" step="0.01" min="0" class="form-control-custom" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom">Category</label>
+                        <input asp-for="Category" class="form-control-custom" placeholder="e.g. Medical, Salon, Legal" />
+                    </div>
+                    <div class="form-check mb-4">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" checked />
+                        <label class="form-check-label" asp-for="IsActive">Active</label>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn-primary-custom">Create Service</button>
+                        <a href="/Admin/Services" class="btn btn-light rounded-3 px-4">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

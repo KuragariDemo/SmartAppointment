@@ -1,0 +1,107 @@
+@model IEnumerable<SmartAppointment.Models.Appointment>
+@{
+    ViewData["Title"] = "All Appointments";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1" style="color:var(--primary);">📋 Appointments</h4>
+        <p class="text-muted mb-0">@Model.Count() records</p>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="panel mb-4">
+    <div class="panel-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label-custom">Filter by Status</label>
+                <select name="status" class="form-control-custom">
+                    <option value="">All Statuses</option>
+                    @foreach (var s in Enum.GetNames<SmartAppointment.Models.AppointmentStatus>())
+                    {
+                        <option value="@s" selected="@(ViewBag.StatusFilter == s)">@s</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label-custom">Filter by Date</label>
+                <input type="date" name="date" class="form-control-custom" value="@ViewBag.DateFilter" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn-accent-custom w-100"><i class="bi bi-search"></i> Filter</button>
+            </div>
+            <div class="col-md-2">
+                <a href="/Admin/Appointments" class="btn btn-light rounded-3 w-100">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="panel">
+    <div style="overflow-x:auto;">
+        <table class="smart-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Customer</th>
+                    <th>Service</th>
+                    <th>Staff</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td class="text-muted small">@a.Id</td>
+                        <td>
+                            <div class="fw-semibold small">@a.Customer?.FullName</div>
+                            <div class="text-muted" style="font-size:11px;">@a.Customer?.Email</div>
+                        </td>
+                        <td>@a.Service?.Name</td>
+                        <td class="text-muted small">@(a.Staff?.User?.FullName ?? "—")</td>
+                        <td>@a.AppointmentDate.ToString("dd MMM yyyy")</td>
+                        <td>@a.AppointmentTime.ToString(@"hh\:mm")</td>
+                        <td><span class="badge-status badge-@a.Status.ToString().ToLower()">@a.Status</span></td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="/Appointment/Details/@a.Id" class="btn btn-sm btn-light rounded-2">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <!-- Quick status update -->
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary rounded-2 dropdown-toggle" data-bs-toggle="dropdown">
+                                        Status
+                                    </button>
+                                    <ul class="dropdown-menu shadow border-0">
+                                        @foreach (var st in Enum.GetValues<SmartAppointment.Models.AppointmentStatus>())
+                                        {
+                                            <li>
+                                                <form method="post" action="/Admin/UpdateAppointmentStatus">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id"        value="@a.Id" />
+                                                    <input type="hidden" name="newStatus" value="@st" />
+                                                    <button type="submit" class="dropdown-item @(a.Status == st ? "fw-bold" : "")">
+                                                        @(a.Status == st ? "✓ " : "")@st
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="8" class="text-center py-5 text-muted">No appointments found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

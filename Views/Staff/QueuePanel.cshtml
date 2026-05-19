@@ -1,0 +1,136 @@
+@model IEnumerable<SmartAppointment.Models.Queue>
+@{
+    ViewData["Title"] = "Queue Control Panel";
+    var current = ViewBag.CurrentServing as SmartAppointment.Models.Queue;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1" style="color:var(--primary);">🎛️ Queue Control Panel</h4>
+        <p class="text-muted mb-0">Manage the live queue</p>
+    </div>
+    <!-- Call Next -->
+    <form id="callNextForm">
+        @Html.AntiForgeryToken()
+        <button type="button" class="btn-primary-custom" id="callNextBtn">
+            <i class="bi bi-megaphone"></i> Call Next Customer
+        </button>
+    </form>
+</div>
+
+<!-- Now Serving -->
+<div class="panel mb-4" id="nowServingPanel"
+     style="border-left:5px solid var(--success);">
+    <div class="panel-header">
+        <span class="panel-title" style="color:var(--success);">▶ Now Serving</span>
+    </div>
+    <div class="panel-body">
+        @if (current != null)
+        {
+            <div class="row align-items-center g-4">
+                <div class="col-auto">
+                    <div class="queue-number-display" style="font-size:72px;" id="servingNum">
+                        #@current.QueueNumber
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="fw-bold fs-5" id="servingName">@current.Appointment?.Customer?.FullName</div>
+                    <div class="text-muted" id="servingService">@current.Appointment?.Service?.Name</div>
+                    <div class="text-muted small mt-1">
+                        Started: @current.ServedAt?.ToString("HH:mm") — @current.EstimatedWaitMinutes min est.
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <form method="post" action="/Staff/MarkDone">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="queueId" value="@current.Id" />
+                            <button class="btn btn-success rounded-3"><i class="bi bi-check-lg me-1"></i> Mark Done</button>
+                        </form>
+                        <form method="post" action="/Staff/Skip">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="queueId" value="@current.Id" />
+                            <button class="btn btn-outline-danger rounded-3"><i class="bi bi-skip-forward me-1"></i> Skip</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted" id="notServingMsg">No one is being served. Click "Call Next Customer" to begin.</p>
+        }
+    </div>
+</div>
+
+<!-- Waiting Queue Table -->
+<div class="panel">
+    <div class="panel-header">
+        <span class="panel-title">Waiting Queue (<span id="queueCount">@Model.Count(q => q.Status == SmartAppointment.Models.QueueStatus.Waiting)</span>)</span>
+    </div>
+    <div style="overflow-x:auto;">
+        <table class="smart-table" id="queueTable">
+            <thead>
+                <tr><th>Queue #</th><th>Customer</th><th>Service</th><th>Status</th><th>Est. Wait</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="queueBody">
+                @foreach (var q in Model)
+                {
+                    <tr id="row_@q.Id">
+                        <td><span class="fw-bold" style="color:var(--primary);">#@q.QueueNumber</span></td>
+                        <td>
+                            <div class="fw-semibold small">@q.Appointment?.Customer?.FullName</div>
+                            <div class="text-muted" style="font-size:11px;">@q.Appointment?.Customer?.PhoneNumber</div>
+                        </td>
+                        <td>@q.Appointment?.Service?.Name</td>
+                        <td><span class="badge-status badge-@q.Status.ToString().ToLower()">@q.Status</span></td>
+                        <td>@q.EstimatedWaitMinutes min</td>
+                        <td>
+                            @if (q.Status == SmartAppointment.Models.QueueStatus.Called)
+                            {
+                                <form method="post" action="/Staff/StartServing">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="queueId" value="@q.Id" />
+                                    <button class="btn btn-sm btn-success rounded-2">Start Serving</button>
+                                </form>
+                            }
+                            @if (q.Status == SmartAppointment.Models.QueueStatus.Waiting)
+                            {
+                                <form method="post" action="/Staff/Skip">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="queueId" value="@q.Id" />
+                                    <button class="btn btn-sm btn-outline-danger rounded-2">Skip</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-center py-5 text-muted">Queue is empty.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// ── AJAX: Call Next Customer ────────────────────────────────────────────────
+document.getElementById('callNextBtn').addEventListener('click', async function () {
+    const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+    const res  = await fetch('/Staff/CallNext', {
+        method: 'POST',
+        headers: { 'RequestVerificationToken': token, 'Content-Type': 'application/json' }
+    });
+    const data = await res.json();
+
+    if (data.success) {
+        showToast(`Called #${data.queueNumber} — ${data.customerName}`, 'success');
+        // Reload panel after brief delay
+        setTimeout(() => location.reload(), 1200);
+    } else {
+        showToast(data.message, 'error');
+    }
+});
+</script>
+}

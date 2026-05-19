@@ -1,0 +1,100 @@
+@model IEnumerable<SmartAppointment.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Manage Users";
+    var userRoles = ViewBag.UserRoles as List<(SmartAppointment.Models.ApplicationUser User, IList<string> Roles)>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1" style="color:var(--primary);">👥 User Management</h4>
+        <p class="text-muted mb-0">@Model.Count() total accounts</p>
+    </div>
+</div>
+
+<div class="panel">
+    <div style="overflow-x:auto;">
+        <table class="smart-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    var roles = userRoles?.FirstOrDefault(ur => ur.User.Id == user.Id).Roles ?? new List<string>();
+                    var role  = roles.FirstOrDefault() ?? "None";
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:36px;height:36px;border-radius:10px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;">
+                                    @user.FullName.Substring(0,1).ToUpper()
+                                </div>
+                                <div>
+                                    <div class="fw-semibold small">@user.FullName</div>
+                                    <div class="text-muted" style="font-size:11px;">@user.PhoneNumber</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="small">@user.Email</td>
+                        <td>
+                            <span class="badge rounded-pill @(role == "Admin" ? "bg-danger" : role == "Staff" ? "bg-primary" : "bg-secondary")">
+                                @role
+                            </span>
+                        </td>
+                        <td>
+                            @if (user.IsActive)
+                            {
+                                <span class="badge-status badge-confirmed">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge-status badge-cancelled">Inactive</span>
+                            }
+                        </td>
+                        <td class="text-muted small">@user.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <div class="d-flex gap-1 flex-wrap">
+                                <!-- Toggle Active -->
+                                <form method="post" action="/Admin/ToggleUserActive">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@user.Id" />
+                                    <button type="submit" class="btn btn-sm @(user.IsActive ? "btn-outline-warning" : "btn-outline-success") rounded-2"
+                                            title="@(user.IsActive ? "Deactivate" : "Activate")">
+                                        <i class="bi bi-@(user.IsActive ? "person-x" : "person-check")"></i>
+                                    </button>
+                                </form>
+                                <!-- Change Role -->
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary rounded-2 dropdown-toggle" data-bs-toggle="dropdown">
+                                        Role
+                                    </button>
+                                    <ul class="dropdown-menu shadow border-0">
+                                        @foreach (var r in new[] { "Admin","Staff","Customer" })
+                                        {
+                                            <li>
+                                                <form method="post" action="/Admin/ChangeRole">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="userId"  value="@user.Id" />
+                                                    <input type="hidden" name="newRole" value="@r" />
+                                                    <button type="submit" class="dropdown-item @(role == r ? "fw-bold" : "")">
+                                                        @(role == r ? "✓ " : "")@r
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,87 @@
+@model IEnumerable<SmartAppointment.Models.Queue>
+@{
+    ViewData["Title"] = "Live Queue Board";
+    Layout = "_Layout";
+    var current = ViewBag.CurrentServing as SmartAppointment.Models.Queue;
+}
+
+<div class="text-center mb-5">
+    <h3 class="fw-bold" style="color:var(--primary);">📺 Live Queue Board</h3>
+    <p class="text-muted">Auto-refreshes every 10 seconds</p>
+</div>
+
+<!-- Now Serving Banner -->
+<div class="panel mb-5" style="border:3px solid var(--success);border-radius:20px;">
+    <div class="panel-body text-center py-4">
+        <div class="text-muted small fw-semibold text-uppercase letter-spacing mb-2">Now Serving</div>
+        @if (current != null)
+        {
+            <div style="font-size:100px;font-weight:900;color:var(--success);line-height:1;" id="nowServingNum">
+                #@current.QueueNumber
+            </div>
+            <div class="fw-semibold fs-5 mt-2" id="nowServingService">@current.Appointment?.Service?.Name</div>
+        }
+        else
+        {
+            <div style="font-size:80px;font-weight:900;color:#cbd5e1;line-height:1;" id="nowServingNum">—</div>
+            <div class="text-muted mt-2" id="nowServingService">No one being served currently</div>
+        }
+    </div>
+</div>
+
+<!-- Waiting Queue -->
+<div class="panel">
+    <div class="panel-header">
+        <span class="panel-title">Waiting Queue (<span id="queueCount">@Model.Count()</span>)</span>
+        <span class="badge rounded-pill" style="background:#dcfce7;color:#166534;">
+            <span class="pulse-dot d-inline-block me-1" style="width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse 1.5s infinite;"></span>
+            Live
+        </span>
+    </div>
+    <div style="overflow-x:auto;">
+        <table class="smart-table" id="queueTable">
+            <thead>
+                <tr>
+                    <th>Queue #</th>
+                    <th>Service</th>
+                    <th>Status</th>
+                    <th>Est. Wait</th>
+                </tr>
+            </thead>
+            <tbody id="queueBody">
+                @foreach (var q in Model)
+                {
+                    <tr>
+                        <td><span class="fw-bold fs-5" style="color:var(--primary);">#@q.QueueNumber</span></td>
+                        <td>@q.Appointment?.Service?.Name</td>
+                        <td><span class="badge-status badge-@q.Status.ToString().ToLower()">@q.Status</span></td>
+                        <td class="text-muted">@q.EstimatedWaitMinutes min</td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="4" class="text-center py-4 text-muted">Queue is empty</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// Poll current serving every 10 seconds
+async function refreshBoard() {
+    try {
+        const res  = await fetch('/Queue/CurrentServing');
+        const data = await res.json();
+        document.getElementById('nowServingNum').textContent     = data.number > 0 ? '#' + data.number : '—';
+        document.getElementById('nowServingService').textContent = data.service || 'No one being served currently';
+    } catch { /* silent */ }
+}
+
+setInterval(refreshBoard, 10000);
+
+// Full page reload every 60s to refresh queue table
+setTimeout(() => location.reload(), 60000);
+</script>
+}

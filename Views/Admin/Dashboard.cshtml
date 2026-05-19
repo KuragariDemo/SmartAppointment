@@ -1,0 +1,176 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1" style="color:var(--primary);">Admin Dashboard</h4>
+        <p class="text-muted mb-0">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Admin/Appointments" class="btn btn-outline-primary rounded-3">View All Appointments</a>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-4 mb-4">
+    @{
+        var kpis = new[]
+        {
+            (Model.TotalUsers.ToString(),        "Total Users",         "bi-people",           "#dbeafe","#1e40af"),
+            (Model.TodayAppointments.ToString(), "Today's Appointments","bi-calendar-check",   "#dcfce7","#166534"),
+            (Model.PendingAppointments.ToString(),"Pending",            "bi-hourglass-split",  "#fef3c7","#92400e"),
+            (Model.CompletedToday.ToString(),    "Completed Today",     "bi-check-circle",     "#f3e8ff","#7c3aed"),
+            (Model.ActiveQueueCount.ToString(),  "In Queue Now",        "bi-list-ol",          "#fce7f3","#9d174d"),
+            ("$"+Model.TodayRevenue.ToString("0.00"), "Today Revenue",  "bi-cash-coin",        "#d1fae5","#065f46"),
+        };
+    }
+    @foreach (var k in kpis)
+    {
+        <div class="col-6 col-xl-2">
+            <div class="stat-card d-flex align-items-center gap-3">
+                <div class="stat-icon" style="background:@k.Item4;">
+                    <i class="bi @k.Item3" style="color:@k.Item5;font-size:20px;"></i>
+                </div>
+                <div>
+                    <div class="stat-value" style="font-size:22px;">@k.Item1</div>
+                    <div class="stat-label" style="font-size:11px;">@k.Item2</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Weekly Chart -->
+    <div class="col-lg-8">
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">📈 Weekly Appointments (Last 7 Days)</span>
+            </div>
+            <div class="panel-body">
+                <div class="chart-container">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Donut -->
+    <div class="col-lg-4">
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Status Distribution</span>
+            </div>
+            <div class="panel-body">
+                <div class="chart-container" style="height:220px;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+                <div class="d-flex flex-column gap-2 mt-3">
+                    @foreach (var s in Model.StatusDistribution)
+                    {
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center gap-2">
+                                <span style="width:10px;height:10px;border-radius:50%;background:@s.Color;display:inline-block;"></span>
+                                <span class="small">@s.Label</span>
+                            </div>
+                            <span class="fw-bold small">@s.Value</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Appointments -->
+<div class="panel">
+    <div class="panel-header">
+        <span class="panel-title">Recent Appointments</span>
+        <a href="/Admin/Appointments" class="text-decoration-none small" style="color:var(--accent);">View all →</a>
+    </div>
+    <div style="overflow-x:auto;">
+        <table class="smart-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Customer</th>
+                    <th>Service</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.RecentAppointments)
+                {
+                    <tr>
+                        <td class="text-muted small">@a.Id</td>
+                        <td class="fw-semibold">@a.Customer?.FullName</td>
+                        <td>@a.Service?.Name</td>
+                        <td>@a.AppointmentDate.ToString("dd MMM yyyy")</td>
+                        <td>@a.AppointmentTime.ToString(@"hh\:mm")</td>
+                        <td><span class="badge-status badge-@a.Status.ToString().ToLower()">@a.Status</span></td>
+                        <td>
+                            <a href="/Appointment/Details/@a.Id" class="btn btn-sm btn-light rounded-2">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ── Weekly Bar Chart ───────────────────────────────────────────────────────
+const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+new Chart(weeklyCtx, {
+    type: 'bar',
+    data: {
+        labels: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.WeeklyAppointments.Select(d => d.Label))),
+        datasets: [{
+            label: 'Appointments',
+            data:  @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.WeeklyAppointments.Select(d => d.Value))),
+            backgroundColor: 'rgba(46,134,171,0.8)',
+            borderRadius: 8,
+            borderSkipped: false,
+        }]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+
+// ── Status Donut Chart ─────────────────────────────────────────────────────
+const statusCtx = document.getElementById('statusChart').getContext('2d');
+new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+        labels: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.StatusDistribution.Select(s => s.Label))),
+        datasets: [{
+            data:            @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.StatusDistribution.Select(s => s.Value))),
+            backgroundColor: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.StatusDistribution.Select(s => s.Color))),
+            borderWidth: 3,
+            borderColor: '#fff',
+        }]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: { legend: { display: false } }
+    }
+});
+</script>
+}

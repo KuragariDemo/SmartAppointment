@@ -1,0 +1,153 @@
+@{
+    ViewData["Title"] = "Welcome";
+    Layout = "_Layout";
+}
+
+<!-- ── Hero Section ──────────────────────────────────────────── -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <p class="text-uppercase fw-semibold mb-3" style="color:rgba(255,255,255,.7);letter-spacing:2px;">
+                    Smart Appointment System
+                </p>
+                <h1 class="hero-title mb-4">
+                    Manage Queues &amp;<br>Appointments<br>
+                    <span style="color:#7dd3fc;">Effortlessly.</span>
+                </h1>
+                <p class="lead mb-5" style="color:rgba(255,255,255,.8); max-width:480px;">
+                    Book appointments, track your queue position in real-time, and receive instant notifications —
+                    all in one modern platform built for clinics, salons, and service centres.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="/Identity/Account/Register" class="btn btn-light fw-bold px-5 py-3 rounded-pill"
+                       style="color:var(--primary);font-size:15px;">
+                        Get Started Free
+                    </a>
+                    <a href="/Queue/Board" class="btn btn-outline-light px-5 py-3 rounded-pill fw-semibold" style="font-size:15px;">
+                        Live Queue Board
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center d-none d-lg-block">
+                <!-- Decorative queue number display -->
+                <div class="p-5 rounded-4" style="background:rgba(255,255,255,.12);backdrop-filter:blur(8px);">
+                    <div class="text-white mb-2" style="font-size:14px;opacity:.7;">Now Serving</div>
+                    <div style="font-size:120px;font-weight:900;color:#fff;line-height:1;">42</div>
+                    <div class="d-flex justify-content-center gap-3 mt-3">
+                        <span class="badge rounded-pill bg-white text-primary px-3 py-2">⏱ ~8 min wait</span>
+                        <span class="badge rounded-pill" style="background:rgba(255,255,255,.2);color:#fff;padding:8px 16px;">
+                            <span style="width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block;margin-right:6px;animation:pulse 1.5s infinite;"></span>
+                            Live
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Stats Bar ─────────────────────────────────────────────── -->
+<section style="background:#fff;border-bottom:1px solid #f1f5f9;" class="py-4">
+    <div class="container">
+        <div class="row text-center g-4">
+            @foreach (var stat in new[] {
+                ("500+", "Appointments Daily"),
+                ("50+", "Businesses Served"),
+                ("98%", "Satisfaction Rate"),
+                ("Real-time", "Queue Tracking")
+            })
+            {
+                <div class="col-6 col-md-3">
+                    <div class="fw-900 fs-2 fw-bold" style="color:var(--primary);">@stat.Item1</div>
+                    <div class="text-muted small">@stat.Item2</div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ── Features ──────────────────────────────────────────────── -->
+<section class="py-6" style="padding:80px 0;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold" style="color:var(--primary);font-size:2rem;">Everything You Need</h2>
+            <p class="text-muted">Powerful features to streamline your service operations</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var f in new[] {
+                ("📅", "Easy Booking",      "Choose your service, pick a date and time slot, and get instantly confirmed — no phone calls needed."),
+                ("🔢", "Live Queue Tracker","See your real-time queue position and estimated wait time, updated every few seconds without refreshing."),
+                ("🔔", "Instant Alerts",    "Get notified the moment your appointment is confirmed, cancelled, or when you're about to be called."),
+                ("👨‍💼", "Staff Dashboard",  "Staff get a clean control panel to call the next customer, mark services done, and manage the daily queue."),
+                ("📊", "Admin Reports",     "Admins see live statistics, weekly charts, and full control over users, services, and appointment history."),
+                ("🔒", "Secure & Private",  "Role-based access, encrypted passwords, CSRF protection, and SQL-injection-safe queries throughout.")
+            })
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">@f.Item1</div>
+                        <h5 class="fw-bold mb-2" style="color:var(--primary);">@f.Item2</h5>
+                        <p class="text-muted mb-0" style="font-size:14px;">@f.Item3</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ── Services Preview ───────────────────────────────────────── -->
+@if (ViewBag.Services != null)
+{
+    <section style="background:#f8fafc;padding:80px 0;">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold" style="color:var(--primary);font-size:2rem;">Our Services</h2>
+                <p class="text-muted">Book any of these services instantly</p>
+            </div>
+            <div class="row g-4">
+                @foreach (var svc in (IEnumerable<SmartAppointment.Models.Service>)ViewBag.Services)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="panel h-100">
+                            <div class="panel-body d-flex flex-column gap-2">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h6 class="fw-bold mb-0" style="color:var(--primary);">@svc.Name</h6>
+                                    <span class="badge rounded-pill" style="background:#e0f2fe;color:#075985;">@svc.Category</span>
+                                </div>
+                                <p class="text-muted small mb-0">@svc.Description</p>
+                                <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+                                    <span class="text-muted small"><i class="bi bi-clock me-1"></i>@svc.DurationMinutes min</span>
+                                    <span class="fw-bold" style="color:var(--primary);">$@svc.Price.ToString("0.00")</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="text-center mt-5">
+                <a href="/Identity/Account/Register" class="btn-primary-custom px-5 py-3" style="font-size:15px;border-radius:30px;">
+                    Book an Appointment
+                </a>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- ── CTA ───────────────────────────────────────────────────── -->
+<section style="background:linear-gradient(135deg,var(--primary),var(--accent));padding:80px 0;">
+    <div class="container text-center text-white">
+        <h2 class="fw-bold mb-3" style="font-size:2rem;">Ready to get started?</h2>
+        <p class="mb-5" style="opacity:.85;font-size:16px;">
+            Join hundreds of businesses already using SmartQueue to eliminate waiting chaos.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="/Identity/Account/Register" class="btn btn-light fw-bold px-5 py-3 rounded-pill" style="color:var(--primary);">
+                Create Free Account
+            </a>
+            <a href="/Identity/Account/Login" class="btn btn-outline-light px-5 py-3 rounded-pill fw-semibold">
+                Sign In
+            </a>
+        </div>
+    </div>
+</section>

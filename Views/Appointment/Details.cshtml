@@ -1,0 +1,94 @@
+@model Appointment
+@{
+    ViewData["Title"] = "Appointment Details";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0" style="color:var(--primary);">Appointment #@Model.Id</h4>
+            <span class="badge-status badge-@Model.Status.ToString().ToLower() fs-6">@Model.Status</span>
+        </div>
+
+        <div class="panel mb-4">
+            <div class="panel-header"><span class="panel-title">📋 Appointment Info</span></div>
+            <div class="panel-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted">Customer</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.Customer?.FullName</dd>
+
+                    <dt class="col-sm-4 text-muted">Service</dt>
+                    <dd class="col-sm-8">@Model.Service?.Name
+                        <span class="badge rounded-pill ms-2" style="background:#e0f2fe;color:#075985;font-size:11px;">@Model.Service?.Category</span>
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Staff</dt>
+                    <dd class="col-sm-8">@(Model.Staff?.User?.FullName ?? "Any available")</dd>
+
+                    <dt class="col-sm-4 text-muted">Date</dt>
+                    <dd class="col-sm-8">@Model.AppointmentDate.ToString("dddd, dd MMMM yyyy")</dd>
+
+                    <dt class="col-sm-4 text-muted">Time</dt>
+                    <dd class="col-sm-8">@Model.AppointmentTime.ToString(@"hh\:mm")</dd>
+
+                    <dt class="col-sm-4 text-muted">Duration</dt>
+                    <dd class="col-sm-8">@Model.Service?.DurationMinutes minutes</dd>
+
+                    <dt class="col-sm-4 text-muted">Price</dt>
+                    <dd class="col-sm-8 fw-bold" style="color:var(--primary);">$@Model.Service?.Price.ToString("0.00")</dd>
+
+                    @if (Model.Notes != null)
+                    {
+                        <dt class="col-sm-4 text-muted">Notes</dt>
+                        <dd class="col-sm-8">@Model.Notes</dd>
+                    }
+                    @if (Model.StaffNotes != null)
+                    {
+                        <dt class="col-sm-4 text-muted">Staff Notes</dt>
+                        <dd class="col-sm-8 text-muted fst-italic">@Model.StaffNotes</dd>
+                    }
+
+                    <dt class="col-sm-4 text-muted">Booked On</dt>
+                    <dd class="col-sm-8 text-muted small">@Model.CreatedAt.ToString("dd MMM yyyy, HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+
+        @if (Model.Queue != null)
+        {
+            <div class="panel mb-4">
+                <div class="panel-header"><span class="panel-title">🔢 Queue Info</span></div>
+                <div class="panel-body">
+                    <div class="text-center">
+                        <div class="text-muted small mb-1">Your Queue Number</div>
+                        <div style="font-size:72px;font-weight:900;color:var(--primary);line-height:1;">
+                            #@Model.Queue.QueueNumber
+                        </div>
+                        <span class="badge-status badge-@Model.Queue.Status.ToString().ToLower() fs-6 mt-2">
+                            @Model.Queue.Status
+                        </span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="d-flex gap-3 flex-wrap">
+            @if (Model.Status == AppointmentStatus.Confirmed || Model.Status == AppointmentStatus.Pending)
+            {
+                <a href="/Appointment/Reschedule/@Model.Id" class="btn-accent-custom">
+                    <i class="bi bi-arrow-repeat"></i> Reschedule
+                </a>
+                <form method="post" action="/Appointment/Cancel/@Model.Id" id="cancelForm">
+                    @Html.AntiForgeryToken()
+                    <button type="button" class="btn btn-danger rounded-3 px-4"
+                            onclick="confirmAction('Cancel this appointment?','cancelForm')">
+                        <i class="bi bi-x-circle me-2"></i>Cancel
+                    </button>
+                </form>
+            }
+            <a href="/Appointment/MyAppointments" class="btn btn-light rounded-3 px-4">
+                ← Back to My Appointments
+            </a>
+        </div>
+    </div>
+</div>

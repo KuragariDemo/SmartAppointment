@@ -1,0 +1,115 @@
+@model IEnumerable<Appointment>
+@{
+    ViewData["Title"] = "My Appointments";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1" style="color:var(--primary);">My Appointments</h4>
+        <p class="text-muted mb-0">Full history of all your bookings</p>
+    </div>
+    <a href="/Appointment/Book" class="btn-primary-custom">
+        <i class="bi bi-plus-lg"></i> New Booking
+    </a>
+</div>
+
+<!-- Filter tabs -->
+<div class="d-flex gap-2 mb-4 flex-wrap" id="filterTabs">
+    <button class="btn btn-primary rounded-pill active" data-filter="all">All</button>
+    @foreach (var status in new[] { "Pending","Confirmed","Completed","Cancelled","Rescheduled" })
+    {
+        <button class="btn btn-outline-secondary rounded-pill" data-filter="@status.ToLower()">@status</button>
+    }
+</div>
+
+<div class="panel">
+    @if (Model.Any())
+    {
+        <div style="overflow-x:auto;">
+            <table class="smart-table" id="apptTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Service</th>
+                        <th>Staff</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Queue #</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        <tr class="appt-row" data-status="@a.Status.ToString().ToLower()">
+                            <td class="text-muted small">@a.Id</td>
+                            <td class="fw-semibold">@a.Service?.Name</td>
+                            <td class="text-muted small">@(a.Staff?.User?.FullName ?? "Any")</td>
+                            <td>@a.AppointmentDate.ToString("dd MMM yyyy")</td>
+                            <td>@a.AppointmentTime.ToString(@"hh\:mm")</td>
+                            <td>
+                                @if (a.Queue != null)
+                                {
+                                    <span class="fw-bold" style="color:var(--primary);">#@a.Queue.QueueNumber</span>
+                                }
+                                else { <span class="text-muted">—</span> }
+                            </td>
+                            <td>
+                                <span class="badge-status badge-@a.Status.ToString().ToLower()">@a.Status</span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="/Appointment/Details/@a.Id" class="btn btn-sm btn-light rounded-2" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    @if (a.Status == AppointmentStatus.Confirmed || a.Status == AppointmentStatus.Pending)
+                                    {
+                                        <a href="/Appointment/Reschedule/@a.Id" class="btn btn-sm btn-outline-primary rounded-2" title="Reschedule">
+                                            <i class="bi bi-arrow-repeat"></i>
+                                        </a>
+                                        <form method="post" action="/Appointment/Cancel/@a.Id" id="cancel_@a.Id">
+                                            @Html.AntiForgeryToken()
+                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-2" title="Cancel"
+                                                    onclick="confirmAction('Cancel this appointment?','cancel_@a.Id')">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="panel-body text-center py-5">
+            <div style="font-size:56px;">🗓️</div>
+            <h5 class="fw-bold mt-4 mb-2">No appointments yet</h5>
+            <p class="text-muted">Get started by booking your first appointment.</p>
+            <a href="/Appointment/Book" class="btn-primary-custom mt-2">Book Now</a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+// Client-side filter tabs
+document.querySelectorAll('#filterTabs button').forEach(btn => {
+    btn.addEventListener('click', function () {
+        document.querySelectorAll('#filterTabs button').forEach(b => b.classList.remove('active','btn-primary'));
+        document.querySelectorAll('#filterTabs button').forEach(b => { b.classList.add('btn-outline-secondary'); });
+        this.classList.remove('btn-outline-secondary');
+        this.classList.add('active','btn-primary');
+
+        const filter = this.dataset.filter;
+        document.querySelectorAll('.appt-row').forEach(row => {
+            row.style.display = (filter === 'all' || row.dataset.status === filter) ? '' : 'none';
+        });
+    });
+});
+</script>
+}

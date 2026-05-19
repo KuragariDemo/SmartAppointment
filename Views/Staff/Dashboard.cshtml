@@ -1,0 +1,157 @@
+@model StaffDashboardViewModel
+@{
+    ViewData["Title"] = "Staff Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1" style="color:var(--primary);">Staff Dashboard — @Model.StaffName</h4>
+        <p class="text-muted mb-0">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</p>
+    </div>
+    <a href="/Staff/QueuePanel" class="btn-primary-custom">
+        <i class="bi bi-people"></i> Open Queue Panel
+    </a>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-4 mb-4">
+    @{
+        var cards = new[]
+        {
+            (Model.TodayTotal.ToString(), "Today's Appointments", "bi-calendar-day",  "#dbeafe","#1e40af"),
+            (Model.Completed.ToString(),  "Completed",            "bi-check-circle",  "#dcfce7","#166534"),
+            (Model.Waiting.ToString(),    "Waiting",              "bi-hourglass",     "#fef3c7","#92400e"),
+            (Model.ActiveQueue.Count.ToString(), "In Queue",      "bi-list-ol",       "#f3e8ff","#7c3aed"),
+        };
+    }
+    @foreach (var c in cards)
+    {
+        <div class="col-6 col-lg-3">
+            <div class="stat-card d-flex align-items-center gap-3">
+                <div class="stat-icon" style="background:@c.Item4;">
+                    <i class="bi @c.Item3" style="color:@c.Item5;font-size:22px;"></i>
+                </div>
+                <div>
+                    <div class="stat-value">@c.Item1</div>
+                    <div class="stat-label">@c.Item2</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row g-4">
+    <!-- Today's Appointment List -->
+    <div class="col-lg-8">
+        <div class="panel">
+            <div class="panel-header"><span class="panel-title">📋 Today's Appointments</span></div>
+            @if (Model.TodayAppointments.Any())
+            {
+                <div style="overflow-x:auto;">
+                    <table class="smart-table">
+                        <thead>
+                            <tr><th>Time</th><th>Customer</th><th>Service</th><th>Queue#</th><th>Status</th><th>Notes</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in Model.TodayAppointments)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@a.AppointmentTime.ToString(@"hh\:mm")</td>
+                                    <td>
+                                        <div class="fw-semibold small">@a.Customer?.FullName</div>
+                                        <div class="text-muted" style="font-size:11px;">@a.Customer?.PhoneNumber</div>
+                                    </td>
+                                    <td>@a.Service?.Name</td>
+                                    <td>
+                                        @if (a.Queue != null)
+                                        { <span class="fw-bold" style="color:var(--primary);">#@a.Queue.QueueNumber</span> }
+                                        else { <span class="text-muted">—</span> }
+                                    </td>
+                                    <td><span class="badge-status badge-@a.Status.ToString().ToLower()">@a.Status</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-light rounded-2" data-bs-toggle="modal"
+                                                data-bs-target="#notesModal" data-id="@a.Id"
+                                                data-notes="@a.StaffNotes" title="Add notes">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="panel-body text-center py-5">
+                    <div style="font-size:48px;">🗓️</div>
+                    <p class="text-muted mt-3">No appointments scheduled for today.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Active Queue -->
+    <div class="col-lg-4">
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">🔢 Active Queue</span>
+                <a href="/Staff/QueuePanel" class="text-decoration-none small" style="color:var(--accent);">Control →</a>
+            </div>
+            <div class="panel-body">
+                @if (Model.ActiveQueue.Any())
+                {
+                    @foreach (var q in Model.ActiveQueue.Take(8))
+                    {
+                        <div class="d-flex justify-content-between align-items-center p-2 rounded-3 mb-2
+                                    @(q.Status == SmartAppointment.Models.QueueStatus.Serving ? "border border-success" : "")"
+                             style="background:#f8fafc;">
+                            <span class="fw-bold" style="color:var(--primary);">#@q.QueueNumber</span>
+                            <span class="small text-muted">@q.Appointment?.Customer?.FullName</span>
+                            <span class="badge-status badge-@q.Status.ToString().ToLower()">@q.Status</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted text-center py-4">Queue is empty</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Staff Notes Modal -->
+<div class="modal fade" id="notesModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Staff Notes</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/Staff/AddStaffNotes">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="appointmentId" id="notesApptId" />
+                    <textarea name="notes" id="notesText" class="form-control-custom" rows="5"
+                              placeholder="Enter your clinical or service notes…"></textarea>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-primary-custom">Save Notes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// Populate notes modal with existing data
+document.getElementById('notesModal').addEventListener('show.bs.modal', function (e) {
+    const btn = e.relatedTarget;
+    document.getElementById('notesApptId').value = btn.dataset.id;
+    document.getElementById('notesText').value    = btn.dataset.notes || '';
+});
+</script>
+}

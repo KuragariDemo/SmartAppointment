@@ -1,0 +1,71 @@
+@model IEnumerable<SmartAppointment.Models.Notification>
+@{
+    ViewData["Title"] = "Notifications";
+    var unread = Model.Count(n => !n.IsRead);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1" style="color:var(--primary);">🔔 Notifications</h4>
+        <p class="text-muted mb-0">@unread unread of @Model.Count()</p>
+    </div>
+    @if (unread > 0)
+    {
+        <form method="post" action="/Notification/MarkAllRead">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-primary rounded-3">
+                <i class="bi bi-check2-all me-1"></i> Mark All Read
+            </button>
+        </form>
+    }
+</div>
+
+<div class="d-flex flex-column gap-3">
+    @if (Model.Any())
+    {
+        @foreach (var n in Model)
+        {
+            <div class="panel @(!n.IsRead ? "border-start border-4 border-primary" : "")"
+                 style="@(!n.IsRead ? "background:#f0f9ff;" : "")">
+                <div class="panel-body d-flex gap-3 align-items-start">
+                    <div style="width:44px;height:44px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;
+                                background:@(n.Type == SmartAppointment.Models.NotificationType.BookingConfirmed ? "#dcfce7" :
+                                             n.Type == SmartAppointment.Models.NotificationType.BookingCancelled ? "#fee2e2" :
+                                             n.Type == SmartAppointment.Models.NotificationType.QueueCalled ? "#dbeafe" : "#f3f4f6");">
+                        @(n.Type == SmartAppointment.Models.NotificationType.BookingConfirmed ? "✅" :
+                          n.Type == SmartAppointment.Models.NotificationType.BookingCancelled ? "❌" :
+                          n.Type == SmartAppointment.Models.NotificationType.QueueCalled ? "🔔" : "ℹ️")
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold @(!n.IsRead ? "text-primary" : "")">@n.Title</div>
+                        <div class="text-muted small mt-1">@n.Message</div>
+                        <div class="text-muted mt-2" style="font-size:11px;">
+                            @n.SentAt.ToString("dd MMM yyyy, HH:mm")
+                            @if (n.IsRead && n.ReadAt.HasValue)
+                            { <span class="ms-2">· Read @n.ReadAt.Value.ToString("HH:mm")</span> }
+                        </div>
+                    </div>
+                    @if (!n.IsRead)
+                    {
+                        <form method="post" action="/Notification/MarkRead/@n.Id">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-light rounded-2" title="Mark read">
+                                <i class="bi bi-check2"></i>
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="panel">
+            <div class="panel-body text-center py-5">
+                <div style="font-size:56px;">🔕</div>
+                <h5 class="fw-bold mt-4 mb-2">No notifications yet</h5>
+                <p class="text-muted">You'll be notified when your appointments are confirmed, updated, or when your queue is called.</p>
+            </div>
+        </div>
+    }
+</div>

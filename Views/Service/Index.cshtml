@@ -1,0 +1,33 @@
+@model IEnumerable<SmartAppointment.Models.Service>
+@{ ViewData["Title"] = "Our Services"; }
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold" style="color:var(--primary);">Our Services</h2>
+        <p class="text-muted">Book any of these services instantly online</p>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var svc in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="panel h-100">
+                    <div class="panel-body d-flex flex-column gap-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h6 class="fw-bold mb-0" style="color:var(--primary);">@svc.Name</h6>
+                            <span class="badge rounded-pill" style="background:#e0f2fe;color:#075985;">@svc.Category</span>
+                        </div>
+                        <p class="text-muted small mb-0">@svc.Description</p>
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
+                            <span class="text-muted small"><i class="bi bi-clock me-1"></i>@svc.DurationMinutes min</span>
+                            <span class="fw-bold fs-5" style="color:var(--primary);">$@svc.Price.ToString("0.00")</span>
+                        </div>
+                        <a href="/Identity/Account/Login" class="btn-primary-custom justify-content-center">
+                            Book Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

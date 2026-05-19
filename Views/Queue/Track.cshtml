@@ -1,0 +1,138 @@
+@model SmartAppointment.ViewModels.QueueStatusViewModel?
+@{
+    ViewData["Title"] = "Queue Tracker";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-xl-5">
+
+        <div class="text-center mb-4">
+            <h4 class="fw-bold" style="color:var(--primary);">🔢 Live Queue Tracker</h4>
+            <p class="text-muted">Your position updates automatically every 15 seconds.</p>
+        </div>
+
+        @if (Model != null)
+        {
+            <!-- Main Queue Display -->
+            <div class="panel mb-4 text-center" id="queuePanel">
+                <div class="panel-body py-5">
+                    <div class="text-muted small mb-2">Your Queue Number</div>
+                    <div class="queue-number-display" id="queueNum">#@Model.QueueNumber</div>
+
+                    <div class="mt-3" id="statusChip">
+                        <span class="queue-status-chip badge-status badge-@Model.Status.ToLower()">
+                            <span class="pulse-dot" id="pulseIndicator"></span>
+                            @Model.Status
+                        </span>
+                    </div>
+
+                    <div class="row g-3 mt-4 text-start">
+                        <div class="col-6">
+                            <div class="p-3 rounded-3" style="background:#f0f4f8;">
+                                <div class="text-muted small mb-1">Position in Queue</div>
+                                <div class="fw-bold fs-4" id="position" style="color:var(--primary);">
+                                    @Model.Position of @Model.TotalInQueue
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3" style="background:#f0f4f8;">
+                                <div class="text-muted small mb-1">Est. Wait Time</div>
+                                <div class="fw-bold fs-4" id="waitTime" style="color:var(--accent);">
+                                    @Model.EstimatedWaitMinutes min
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3" style="background:#f0f4f8;">
+                                <div class="text-muted small mb-1">Now Serving #</div>
+                                <div class="fw-bold fs-4" id="nowServing" style="color:var(--success);">
+                                    @(Model.CurrentServing > 0 ? $"#{Model.CurrentServing}" : "—")
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3" style="background:#f0f4f8;">
+                                <div class="text-muted small mb-1">Service</div>
+                                <div class="fw-semibold small" id="service">@Model.ServiceName</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex align-items-center justify-content-center gap-2 text-muted small" id="lastUpdated">
+                        <span class="pulse-dot" style="background:var(--accent);width:8px;height:8px;"></span>
+                        Live — updated <span id="lastUpdatedTime">just now</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Called notification banner (hidden by default) -->
+            <div class="alert alert-success fw-semibold text-center d-none" id="calledBanner" role="alert" style="border-radius:14px;">
+                🎉 Your number has been called! Please proceed to the counter.
+            </div>
+        }
+        else
+        {
+            <div class="panel">
+                <div class="panel-body text-center py-5">
+                    <div style="font-size:64px;">🗓️</div>
+                    <h5 class="fw-bold mt-4 mb-2">No active queue today</h5>
+                    <p class="text-muted">You don't have a confirmed appointment today, or your appointment has already been completed.</p>
+                    <a href="/Appointment/Book" class="btn-primary-custom mt-2">
+                        <i class="bi bi-plus-lg"></i> Book an Appointment
+                    </a>
+                </div>
+            </div>
+        }
+
+    </div>
+</div>
+
+@section Scripts {
+<script>
+@if (Model != null)
+{
+    <text>
+    // ── AJAX Queue Polling (every 15 seconds) ──────────────────────────────
+    let previousStatus = '@Model.Status';
+
+    async function pollQueueStatus() {
+        try {
+            const res = await fetch('/Queue/Status');
+            if (!res.ok) return;
+            const data = await res.json();
+
+            if (!data) return; // No active queue
+
+            // Update all display fields
+            document.getElementById('queueNum').textContent  = '#' + data.queueNumber;
+            document.getElementById('position').textContent  = data.position + ' of ' + data.totalInQueue;
+            document.getElementById('waitTime').textContent  = data.estimatedWaitMinutes + ' min';
+            document.getElementById('nowServing').textContent = data.currentServing > 0 ? '#' + data.currentServing : '—';
+
+            // Status chip
+            const chip = document.getElementById('statusChip');
+            chip.innerHTML = `<span class="queue-status-chip badge-status badge-${data.status.toLowerCase()}">
+                <span class="pulse-dot" id="pulseIndicator"></span> ${data.status}</span>`;
+
+            // Called notification
+            if (data.status === 'Called' && previousStatus !== 'Called') {
+                document.getElementById('calledBanner').classList.remove('d-none');
+                showToast('🎉 Your queue number has been called!', 'success');
+            }
+            previousStatus = data.status;
+
+            // Update timestamp
+            document.getElementById('lastUpdatedTime').textContent =
+                new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        } catch (e) { /* silent fail */ }
+    }
+
+    // Poll immediately then every 15s
+    pollQueueStatus();
+    setInterval(pollQueueStatus, 15000);
+    </text>
+}
+</script>
+}

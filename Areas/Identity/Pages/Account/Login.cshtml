@@ -1,0 +1,419 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Sign In";
+    Layout = null; // Full custom layout — no sidebar
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — SmartQueue</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        :root {
+            --primary: #1e3a5f;
+            --accent:  #2e86ab;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f0f4f8;
+            display: flex;
+        }
+
+        /* ── Left panel ──────────────────────────────── */
+        .auth-left {
+            width: 45%;
+            background: linear-gradient(150deg, var(--primary) 0%, var(--accent) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-left::before {
+            content: '';
+            position: absolute;
+            width: 400px; height: 400px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.05);
+            top: -100px; right: -100px;
+        }
+        .auth-left::after {
+            content: '';
+            position: absolute;
+            width: 300px; height: 300px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.05);
+            bottom: -80px; left: -80px;
+        }
+
+        .brand-logo {
+            width: 72px; height: 72px;
+            background: rgba(255,255,255,.15);
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 36px;
+            margin-bottom: 28px;
+            backdrop-filter: blur(8px);
+        }
+
+        .auth-left h1 {
+            color: #fff;
+            font-size: 2.4rem;
+            font-weight: 800;
+            text-align: center;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .auth-left p {
+            color: rgba(255,255,255,.75);
+            text-align: center;
+            font-size: 15px;
+            line-height: 1.7;
+            max-width: 340px;
+        }
+
+        /* Feature bullets */
+        .feature-list {
+            list-style: none;
+            margin-top: 40px;
+            width: 100%;
+            max-width: 340px;
+        }
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255,255,255,.85);
+            font-size: 14px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,.1);
+        }
+        .feature-list li:last-child { border-bottom: none; }
+        .feature-list .fi {
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            background: rgba(255,255,255,.15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        /* ── Right panel ─────────────────────────────── */
+        .auth-right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 32px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .auth-card h2 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .auth-card .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 36px;
+        }
+
+        /* Form controls */
+        .field-group { margin-bottom: 20px; }
+
+        .field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 7px;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: border-color .2s, box-shadow .2s;
+            background: #fff;
+            color: #1e293b;
+        }
+        .field-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(46,134,171,.12);
+        }
+        .field-input.is-invalid { border-color: #ef4444; }
+
+        .input-wrapper { position: relative; }
+        .input-icon {
+            position: absolute;
+            left: 14px; top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 16px;
+            pointer-events: none;
+        }
+        .has-icon { padding-left: 42px !important; }
+
+        .toggle-pass {
+            position: absolute;
+            right: 14px; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none;
+            color: #94a3b8; cursor: pointer;
+            font-size: 16px; padding: 0;
+        }
+        .toggle-pass:hover { color: var(--primary); }
+
+        /* Remember + Forgot row */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .form-options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #374151;
+            cursor: pointer;
+        }
+        .form-options a {
+            font-size: 13px;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .form-options a:hover { text-decoration: underline; }
+
+        /* Submit button */
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity .2s, transform .15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-submit:hover { opacity: .92; transform: translateY(-1px); }
+        .btn-submit:active { transform: translateY(0); }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0;
+            color: #cbd5e1;
+            font-size: 12px;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        /* Register link */
+        .register-link {
+            text-align: center;
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 24px;
+        }
+        .register-link a {
+            color: var(--primary);
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .register-link a:hover { text-decoration: underline; }
+
+        /* Error summary */
+        .error-box {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #991b1b;
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            body { flex-direction: column; }
+            .auth-left { width: 100%; padding: 40px 24px; min-height: auto; }
+            .auth-left h1 { font-size: 1.8rem; }
+            .feature-list { display: none; }
+            .auth-right { padding: 32px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Left Panel ──────────────────────────────────────── -->
+    <div class="auth-left">
+        <div class="brand-logo">🏥</div>
+        <h1>Welcome back to SmartQueue</h1>
+        <p>Your all-in-one appointment and queue management platform for modern service businesses.</p>
+
+        <ul class="feature-list">
+            <li>
+                <div class="fi">📅</div>
+                <div>Book appointments in seconds — no phone calls needed</div>
+            </li>
+            <li>
+                <div class="fi">🔢</div>
+                <div>Track your real-time queue position live</div>
+            </li>
+            <li>
+                <div class="fi">🔔</div>
+                <div>Get notified the moment your number is called</div>
+            </li>
+            <li>
+                <div class="fi">📊</div>
+                <div>Full admin control with charts and reports</div>
+            </li>
+        </ul>
+    </div>
+
+    <!-- ── Right Panel ─────────────────────────────────────── -->
+    <div class="auth-right">
+        <div class="auth-card">
+
+            <h2>Sign in</h2>
+            <p class="subtitle">Enter your credentials to access your dashboard</p>
+
+            <!-- Validation errors -->
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="error-box">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <div>@error.ErrorMessage</div>
+                    }
+                </div>
+            }
+
+            <form method="post">
+                @Html.AntiForgeryToken()
+
+                <!-- Email -->
+                <div class="field-group">
+                    <label class="field-label" for="email">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-envelope input-icon"></i>
+                        <input type="email"
+                               id="email"
+                               name="Input.Email"
+                               class="field-input has-icon @(!ViewData.ModelState.IsValid ? "is-invalid" : "")"
+                               placeholder="you@example.com"
+                               value="@Model.Input?.Email"
+                               autocomplete="username"
+                               required />
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="field-group">
+                    <label class="field-label" for="password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock input-icon"></i>
+                        <input type="password"
+                               id="password"
+                               name="Input.Password"
+                               class="field-input has-icon"
+                               placeholder="Enter your password"
+                               autocomplete="current-password"
+                               style="padding-right: 44px;"
+                               required />
+                        <button type="button" class="toggle-pass" onclick="togglePassword()" title="Show/hide password">
+                            <i class="bi bi-eye" id="passIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember me + Forgot password -->
+                <div class="form-options">
+                    <label>
+                        <input type="checkbox" name="Input.RememberMe" style="accent-color:var(--primary);" />
+                        Remember me
+                    </label>
+                    <a href="/Identity/Account/ForgotPassword">Forgot password?</a>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn-submit">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Sign In
+                </button>
+
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            </form>
+
+            <div class="divider">or</div>
+
+            <!-- Demo credentials hint -->
+            <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:14px 16px;font-size:13px;color:#0369a1;margin-bottom:20px;">
+                <div class="fw-bold mb-2">🔑 Demo Accounts</div>
+                <div><b>Admin:</b> admin@smartqueue.com / Admin@123456</div>
+                <div><b>Staff:</b> staff@smartqueue.com / Staff@123456</div>
+                <div class="mt-1 text-muted" style="font-size:11px;">Register below to create a Customer account</div>
+            </div>
+
+            <div class="register-link">
+                Don't have an account?
+                <a href="/Identity/Account/Register">Create one free →</a>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const icon  = document.getElementById('passIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+    </script>
+</body>
+</html>

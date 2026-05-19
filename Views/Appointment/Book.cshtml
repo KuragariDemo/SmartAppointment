@@ -1,0 +1,202 @@
+@model BookAppointmentViewModel
+@{
+    ViewData["Title"] = "Book Appointment";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+
+        <!-- Header -->
+        <div class="mb-4">
+            <h4 class="fw-bold" style="color:var(--primary);">📅 Book an Appointment</h4>
+            <p class="text-muted">Fill in the details below and we'll confirm your slot instantly.</p>
+        </div>
+
+        <div class="panel">
+            <div class="panel-body">
+                <form asp-action="Book" asp-controller="Appointment" method="post" id="bookingForm">
+                    @Html.AntiForgeryToken()
+
+                    <!-- STEP 1: Service -->
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div style="width:28px;height:28px;background:var(--primary);border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">1</div>
+                            <span class="fw-bold" style="color:var(--primary);">Select a Service</span>
+                        </div>
+                        <div class="row g-3">
+                            @foreach (var svc in Model.AvailableServices)
+                            {
+                                <div class="col-md-6">
+                                    <label class="service-option-card" for="svc_@svc.Id">
+                                        <input type="radio" name="ServiceId" id="svc_@svc.Id"
+                                               value="@svc.Id" class="service-radio d-none"
+                                               @(Model.ServiceId == svc.Id ? "checked" : "") />
+                                        <div class="svc-card-body">
+                                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                                <span class="fw-bold small">@svc.Name</span>
+                                                <span class="fw-bold" style="color:var(--accent);">$@svc.Price</span>
+                                            </div>
+                                            <div class="text-muted" style="font-size:12px;">@svc.Description</div>
+                                            <div class="mt-2 d-flex gap-2">
+                                                <span class="badge rounded-pill bg-light text-dark" style="font-size:11px;">
+                                                    <i class="bi bi-clock me-1"></i>@svc.DurationMinutes min
+                                                </span>
+                                                <span class="badge rounded-pill" style="background:#e0f2fe;color:#075985;font-size:11px;">@svc.Category</span>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                        <span asp-validation-for="ServiceId" class="text-danger small"></span>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- STEP 2: Staff (optional) -->
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div style="width:28px;height:28px;background:var(--primary);border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">2</div>
+                            <span class="fw-bold" style="color:var(--primary);">Choose Staff <span class="text-muted fw-normal">(optional)</span></span>
+                        </div>
+                        <select asp-for="StaffId" class="form-control-custom" id="staffSelect">
+                            <option value="">— Any available staff —</option>
+                            @foreach (var s in Model.AvailableStaff)
+                            {
+                                <option value="@s.StaffId">@s.FullName — @s.Specialization</option>
+                            }
+                        </select>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- STEP 3: Date & Time -->
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div style="width:28px;height:28px;background:var(--primary);border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">3</div>
+                            <span class="fw-bold" style="color:var(--primary);">Pick Date &amp; Time</span>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Date</label>
+                                <input asp-for="AppointmentDate" type="date" class="form-control-custom" id="dateInput"
+                                       min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="AppointmentDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Available Time Slots</label>
+                                <select asp-for="AppointmentTime" class="form-control-custom" id="timeSelect">
+                                    <option value="">— Select date &amp; service first —</option>
+                                </select>
+                                <div id="slotsLoading" class="text-muted small mt-1 d-none">
+                                    <span class="spinner-border spinner-border-sm me-1"></span> Loading slots…
+                                </div>
+                                <span asp-validation-for="AppointmentTime" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- STEP 4: Notes -->
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div style="width:28px;height:28px;background:var(--primary);border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">4</div>
+                            <span class="fw-bold" style="color:var(--primary);">Notes <span class="text-muted fw-normal">(optional)</span></span>
+                        </div>
+                        <textarea asp-for="Notes" class="form-control-custom" rows="3"
+                                  placeholder="Any special requests or medical notes…"></textarea>
+                    </div>
+
+                    <!-- Validation summary -->
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 d-none" id="valSummary"></div>
+
+                    <!-- Submit -->
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn-primary-custom px-5" id="submitBtn">
+                            <i class="bi bi-calendar-check"></i> Confirm Booking
+                        </button>
+                        <a href="/Home/Dashboard" class="btn btn-light rounded-3 px-4">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+<style>
+.service-option-card { cursor:pointer; display:block; }
+.svc-card-body {
+    border:2px solid #e2e8f0;
+    border-radius:12px;
+    padding:16px;
+    transition:all .2s;
+}
+.service-radio:checked + .svc-card-body,
+.service-option-card:hover .svc-card-body {
+    border-color:var(--accent);
+    background:#f0f9ff;
+}
+.service-radio:checked + .svc-card-body {
+    background:#e0f2fe;
+}
+</style>
+}
+
+@section Scripts {
+<partial name="_ValidationScriptsPartial" />
+<script>
+$(function () {
+    // Load available time slots via AJAX
+    function loadSlots() {
+        var serviceId = $('input[name="ServiceId"]:checked').val();
+        var date      = $('#dateInput').val();
+        var staffId   = $('#staffSelect').val();
+
+        if (!serviceId || !date) {
+            $('#timeSelect').html('<option value="">— Select date & service first —</option>');
+            return;
+        }
+
+        $('#slotsLoading').removeClass('d-none');
+        $('#timeSelect').prop('disabled', true);
+
+        $.get('/Appointment/GetTimeSlots', { serviceId, date, staffId }, function (slots) {
+            $('#slotsLoading').addClass('d-none');
+            $('#timeSelect').prop('disabled', false);
+
+            if (slots.length === 0) {
+                $('#timeSelect').html('<option value="">No slots available this day</option>');
+            } else {
+                var opts = '<option value="">— Choose a time —</option>';
+                slots.forEach(function (s) { opts += `<option value="${s}">${s}</option>`; });
+                $('#timeSelect').html(opts);
+            }
+        }).fail(function () {
+            $('#slotsLoading').addClass('d-none');
+            $('#timeSelect').html('<option value="">Error loading slots</option>');
+        });
+    }
+
+    // Trigger on service/date/staff change
+    $(document).on('change', 'input[name="ServiceId"]', loadSlots);
+    $('#dateInput, #staffSelect').on('change', loadSlots);
+
+    // Highlight selected service card
+    $(document).on('change', 'input[name="ServiceId"]', function () {
+        $('.svc-card-body').css({ 'border-color': '#e2e8f0', 'background': '' });
+        $(this).next('.svc-card-body').css({ 'border-color': 'var(--accent)', 'background': '#e0f2fe' });
+    });
+
+    // Prevent submit without time slot
+    $('#bookingForm').on('submit', function (e) {
+        if (!$('#timeSelect').val()) {
+            e.preventDefault();
+            $('#timeSelect').addClass('is-invalid');
+            showToast('Please select an available time slot.', 'error');
+        }
+    });
+});
+</script>
+}

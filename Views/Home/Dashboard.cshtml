@@ -1,0 +1,166 @@
+@model CustomerDashboardViewModel
+@{
+    ViewData["Title"] = "My Dashboard";
+}
+
+<!-- ── Greeting ──────────────────────────────────────────── -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold mb-1" style="color:var(--primary);">Welcome back, @Model.CustomerName 👋</h4>
+        <p class="text-muted mb-0">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</p>
+    </div>
+    <a href="/Appointment/Book" class="btn-primary-custom">
+        <i class="bi bi-plus-lg"></i> Book Appointment
+    </a>
+</div>
+
+<!-- ── Stat Cards ─────────────────────────────────────────── -->
+<div class="row g-4 mb-4">
+    @{
+        var stats = new[]
+        {
+            (Model.TotalBookings.ToString(),       "Total Bookings",       "bi-calendar-check", "#dbeafe", "#1e40af"),
+            (Model.UpcomingAppointments.ToString(), "Upcoming",            "bi-calendar-event", "#dcfce7", "#166534"),
+            (Model.CompletedAppointments.ToString(),"Completed",           "bi-check-circle",   "#f3e8ff", "#7c3aed"),
+            (Model.CurrentQueuePosition?.QueueNumber.ToString() ?? "—", "Queue Number", "bi-list-ol", "#fef9c3", "#854d0e"),
+        };
+    }
+    @foreach (var s in stats)
+    {
+        <div class="col-6 col-xl-3">
+            <div class="stat-card d-flex align-items-center gap-3">
+                <div class="stat-icon" style="background:@s.Item4;">
+                    <i class="bi @s.Item3" style="color:@s.Item5;font-size:22px;"></i>
+                </div>
+                <div>
+                    <div class="stat-value">@s.Item1</div>
+                    <div class="stat-label">@s.Item2</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row g-4">
+    <!-- ── Today's Appointment + Queue Status ──────────────── -->
+    <div class="col-lg-5">
+        @if (Model.TodayAppointment != null)
+        {
+            <div class="panel mb-4" style="border-left:5px solid var(--accent);">
+                <div class="panel-header">
+                    <span class="panel-title">📅 Today's Appointment</span>
+                    <span class="badge-status badge-confirmed">Confirmed</span>
+                </div>
+                <div class="panel-body">
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted small">Service</span>
+                            <span class="fw-semibold">@Model.TodayAppointment.Service?.Name</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted small">Time</span>
+                            <span class="fw-semibold">@Model.TodayAppointment.AppointmentTime.ToString(@"hh\:mm")</span>
+                        </div>
+                        @if (Model.CurrentQueuePosition != null)
+                        {
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted small">Queue #</span>
+                                <span class="fw-bold" style="color:var(--primary);font-size:18px;">
+                                    #@Model.CurrentQueuePosition.QueueNumber
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted small">Status</span>
+                                <span class="badge-status badge-@Model.CurrentQueuePosition.Status.ToString().ToLower()">
+                                    @Model.CurrentQueuePosition.Status
+                                </span>
+                            </div>
+                        }
+                    </div>
+                    <a href="/Queue/Track" class="btn-accent-custom mt-3 w-100 justify-content-center">
+                        <i class="bi bi-eye"></i> Track Queue Live
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="panel mb-4">
+                <div class="panel-body text-center py-5">
+                    <div style="font-size:48px;">📭</div>
+                    <h6 class="fw-bold mt-3 mb-2">No appointment today</h6>
+                    <p class="text-muted small">Ready to book your next visit?</p>
+                    <a href="/Appointment/Book" class="btn-primary-custom">
+                        <i class="bi bi-plus-lg"></i> Book Now
+                    </a>
+                </div>
+            </div>
+        }
+
+        <!-- Quick Actions -->
+        <div class="panel">
+            <div class="panel-header"><span class="panel-title">Quick Actions</span></div>
+            <div class="panel-body d-flex flex-column gap-2">
+                <a href="/Appointment/Book"          class="btn btn-outline-primary  rounded-3 text-start"><i class="bi bi-plus-circle me-2"></i>New Appointment</a>
+                <a href="/Appointment/MyAppointments" class="btn btn-outline-secondary rounded-3 text-start"><i class="bi bi-calendar3   me-2"></i>View All Bookings</a>
+                <a href="/Queue/Track"               class="btn btn-outline-info    rounded-3 text-start"><i class="bi bi-list-ol     me-2"></i>Track Queue</a>
+                <a href="/Notification/Index"        class="btn btn-outline-warning  rounded-3 text-start"><i class="bi bi-bell       me-2"></i>Notifications</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Upcoming Appointments Table ─────────────────────── -->
+    <div class="col-lg-7">
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Upcoming Appointments</span>
+                <a href="/Appointment/MyAppointments" class="text-decoration-none small" style="color:var(--accent);">View all →</a>
+            </div>
+            @if (Model.UpcomingList.Any())
+            {
+                <div style="overflow-x:auto;">
+                    <table class="smart-table">
+                        <thead>
+                            <tr>
+                                <th>Service</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in Model.UpcomingList)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@a.Service?.Name</td>
+                                    <td>@a.AppointmentDate.ToString("dd MMM")</td>
+                                    <td>@a.AppointmentTime.ToString(@"hh\:mm")</td>
+                                    <td>
+                                        <span class="badge-status badge-@a.Status.ToString().ToLower()">
+                                            @a.Status
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="/Appointment/Details/@a.Id" class="btn btn-sm btn-light rounded-2">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="panel-body text-center py-5">
+                    <div style="font-size:40px;">🗓️</div>
+                    <p class="text-muted mt-3">No upcoming appointments.<br>
+                        <a href="/Appointment/Book">Book one now!</a>
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
